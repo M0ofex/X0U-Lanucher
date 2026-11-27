@@ -2,8 +2,8 @@
 
 **X0U** (pronounced **"OXO"**) is a next-generation **Minecraft Java Edition** ecosystem launcher engineered for **performance, flexibility, and extensibility**.
 
-> **Project Status:** Architecture & Planning Baseline (Pre-Implementation).  
-> No application source code or dependencies have been installed yet. This repository currently defines the technical foundation, module contracts, security model, and implementation roadmap.
+> **Project Status:** Phase 0 — Project Scaffolding & Baseline Verified.  
+> Core Tauri 2 + Rust + React/TypeScript/Vite workspace, module boundaries, `tracing` logging, and Windows platform traits are initialized. Feature modules (auth, download, launch, performance engine, plugins) are stubbed for Phases 1–4.
 
 ---
 
@@ -47,7 +47,25 @@ Traditional Minecraft launchers treat launching, optimization, mod management, a
 ## Documentation Index
 
 - **[Architecture & Module Boundaries](docs/ARCHITECTURE.md)** — Directory structure, 14 core modules, OS abstraction, and inter-module contracts.
+- **[Performance Benchmark Methodology](docs/BENCHMARKS.md)** — Repeatable baseline measurements and methodology.
 - **[Implementation Roadmap](docs/ROADMAP.md)** — Phased delivery plan from scaffolding to plugin ecosystem.
 - **[Technical Decisions & Open Questions](docs/TECHNICAL_DECISIONS.md)** — Confirmed decisions, recommendations, and unresolved items requiring approval.
 - **[Security & Plugin Isolation](docs/SECURITY.md)** — Threat model, capability-based permissions, integrity verification, and sandboxing strategy.
 - **[MVP Scope & Acceptance Criteria](docs/MVP.md)** — What is in-scope for v0.1, what is explicitly deferred, and quality gates.
+
+---
+
+## Development Workflows
+
+```powershell
+# Frontend tests & build
+npm test
+npm run build
+
+# Backend tests & check
+cargo test --manifest-path src-tauri/Cargo.toml
+
+# Tauri development & production build
+npm run tauri dev
+npm run tauri build
+```

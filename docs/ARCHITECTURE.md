@@ -208,3 +208,10 @@ All OS-specific behavior is isolated in `src-tauri/src/platform/`:
 - **JVM Discovery:** Windows Registry (`HKLM\SOFTWARE\JavaSoft`, Adoptium/Zulu/Corretto keys) + common install dirs + `PATH`; future `/usr/lib/jvm` and `/Library/Java/JavaVirtualMachines`.
 - **Credential Storage:** Windows Credential Manager / DPAPI; future Secret Service / Keychain.
 - **Overlay Hosting:** Windows transparent/topmost WebView window management; future compositor-specific overlay hooks.
+
+### 5.1 HUD Rendering Extensibility & Future Fullscreen Options
+- **V1 (Initial):** Transparent, always-on-top, click-through Tauri overlay window (`OverlaySurfaceMode::BorderlessWindow`) for Borderless Windowed Minecraft. Zero game-process injection and zero anti-cheat risk.
+- **Extensible Contract:** `src-tauri/src/hud/mod.rs` (`HudRenderSurface`) and `platform::OverlayHost` abstract the rendering surface and telemetry stream (`HudTelemetrySnapshot`) so X0U is not permanently locked to borderless mode.
+- **Future Fullscreen Compatibility Options & Risks (Deferred):**
+  - *Companion Fabric/NeoForge Mod Bridge (Recommended if exclusive fullscreen HUD is needed):* Renders inside Minecraft's own render loop via an explicit, opt-in local IPC/socket bridge. **Risk:** Tied to modloader/MC version updates; requires user to install the companion mod.
+  - *DXGI / OpenGL Present Hook / DLL Injection (Explicitly Rejected):* Hooking `SwapBuffers` or D3D/DXGI present calls works in exclusive fullscreen without a mod, **but** carries severe stability risks, driver/overlay conflicts, and high false-positive anti-cheat/antivirus flags. X0U will **not** use DLL injection or unsafe process manipulation.

@@ -1,0 +1,15 @@
+# Dependencies & build artifacts
+node_modules/
+dist/
+src-tauri/target/
+*.log
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local runtime data
+*.db
+*.sqlite

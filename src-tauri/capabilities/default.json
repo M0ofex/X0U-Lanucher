@@ -1,0 +1,9 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Default least-privilege capability for the X0U main launcher window",
+  "windows": ["main"],
+  "permissions": [
+    "core:default"
+  ]
+}

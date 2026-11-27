@@ -21,6 +21,10 @@ These decisions are established and must not be altered without explicit re-appr
 | **Plugin Security Posture** | Untrusted by default; explicit permission model |
 | **Initial Target OS** | Windows (with OS abstraction layer for future platforms) |
 | **Cloud Dependency** | None mandatory (local-first) |
+| **Initial Launch Targets** | Vanilla + Fabric |
+| **Plugin Isolation** | Phased isolation (V1 capability-checked WebView/Worker bridge → V2 WASM/subprocess) |
+| **V1 HUD Mechanism** | Borderless Windowed overlay (extensible interface; no DLL injection) |
+| **Frontend Package Manager** | `npm` |
 
 ---
 
