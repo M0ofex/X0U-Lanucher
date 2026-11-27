@@ -1,11 +1,12 @@
 //! File Integrity Verification.
-//! Enforces SHA-1/SHA-256 verification, atomic writes, and zip-slip path validation.
+//! Enforces SHA-1/SHA-256 + size verification, atomic writes, and zip-slip path validation.
 
 use std::fs::File;
 use std::io::{self, Read};
 use std::path::{Component, Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
+use sha1::Sha1;
 use sha2::{Digest, Sha256};
 
 use crate::error::{X0uError, X0uResult};
@@ -17,11 +18,9 @@ pub enum HashAlgorithm {
     Sha256,
 }
 
-/// Computes the lowercase hex SHA-256 digest of a file using streaming reads.
-pub fn sha256_file(path: &Path) -> X0uResult<String> {
+fn hash_file_with<D: Digest>(path: &Path, mut hasher: D) -> X0uResult<String> {
     let mut file = File::open(path)
         .map_err(|e| X0uError::Io(format!("failed to open {} for hashing: {e}", path.display())))?;
-    let mut hasher = Sha256::new();
     let mut buffer = [0u8; 64 * 1024];
 
     loop {
@@ -36,6 +35,16 @@ pub fn sha256_file(path: &Path) -> X0uResult<String> {
 
     let digest = hasher.finalize();
     Ok(digest.iter().map(|b| format!("{b:02x}")).collect())
+}
+
+/// Computes the lowercase hex SHA-256 digest of a file using streaming reads.
+pub fn sha256_file(path: &Path) -> X0uResult<String> {
+    hash_file_with(path, Sha256::new())
+}
+
+/// Computes the lowercase hex SHA-1 digest of a file using streaming reads.
+pub fn sha1_file(path: &Path) -> X0uResult<String> {
+    hash_file_with(path, Sha1::new())
 }
 
 /// Verifies that `path` matches `expected_hex` (case-insensitive SHA-256).
@@ -55,6 +64,46 @@ pub fn verify_sha256(path: &Path, expected_hex: &str) -> X0uResult<()> {
         )));
     }
     Ok(())
+}
+
+/// Verifies that `path` matches `expected_hex` (case-insensitive SHA-1).
+pub fn verify_sha1(path: &Path, expected_hex: &str) -> X0uResult<()> {
+    let normalized_expected = expected_hex.trim().to_ascii_lowercase();
+    if normalized_expected.len() != 40 || !normalized_expected.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return Err(X0uError::Integrity(
+            "expected SHA-1 checksum is not a valid 40-character hex string".into(),
+        ));
+    }
+
+    let actual = sha1_file(path)?;
+    if actual != normalized_expected {
+        return Err(X0uError::Integrity(format!(
+            "SHA-1 mismatch for {}: expected {normalized_expected}, got {actual}",
+            path.display()
+        )));
+    }
+    Ok(())
+}
+
+/// Verifies both expected byte size (when provided) and SHA-1 checksum.
+pub fn verify_size_and_sha1(
+    path: &Path,
+    expected_size: Option<u64>,
+    expected_sha1: &str,
+) -> X0uResult<()> {
+    if let Some(expected_len) = expected_size {
+        let meta = std::fs::metadata(path).map_err(|e| {
+            X0uError::Io(format!("failed to stat {} for size check: {e}", path.display()))
+        })?;
+        if meta.len() != expected_len {
+            return Err(X0uError::Integrity(format!(
+                "file size mismatch for {}: expected {expected_len} bytes, got {}",
+                path.display(),
+                meta.len()
+            )));
+        }
+    }
+    verify_sha1(path, expected_sha1)
 }
 
 /// Validates that a relative archive entry path cannot escape `dest_dir` (zip-slip protection).
@@ -89,8 +138,17 @@ pub fn sanitize_archive_entry_path(dest_dir: &Path, entry_name: &str) -> X0uResu
 }
 
 /// Extracts a ZIP archive into `dest_dir` with strict zip-slip and symlink protection.
-/// On failure, callers are responsible for cleaning up `dest_dir` (e.g. staging directory).
 pub fn extract_zip_safely(archive_path: &Path, dest_dir: &Path) -> X0uResult<()> {
+    extract_zip_with_excludes(archive_path, dest_dir, &[])
+}
+
+/// Extracts a ZIP archive into `dest_dir`, skipping entries matching `exclude_prefixes`,
+/// while enforcing strict zip-slip and symlink protection.
+pub fn extract_zip_with_excludes(
+    archive_path: &Path,
+    dest_dir: &Path,
+    exclude_prefixes: &[String],
+) -> X0uResult<()> {
     let file = File::open(archive_path)
         .map_err(|e| X0uError::Io(format!("failed to open archive {}: {e}", archive_path.display())))?;
     let mut archive = zip::ZipArchive::new(file)
@@ -109,6 +167,14 @@ pub fn extract_zip_safely(archive_path: &Path, dest_dir: &Path) -> X0uResult<()>
                 "refusing symlink entry '{}' in archive",
                 entry.name()
             )));
+        }
+
+        let normalized_name = entry.name().replace('\\', "/");
+        if exclude_prefixes
+            .iter()
+            .any(|prefix| normalized_name.starts_with(prefix.as_str()))
+        {
+            continue;
         }
 
         let target_path = sanitize_archive_entry_path(dest_dir, entry.name())?;
@@ -157,7 +223,7 @@ mod tests {
     }
 
     #[test]
-    fn verifies_sha256_checksum_correctly() {
+    fn verifies_sha256_and_sha1_and_size_correctly() {
         let temp_dir = std::env::temp_dir().join("x0u_integrity_test");
         std::fs::create_dir_all(&temp_dir).unwrap();
         let file_path = temp_dir.join("sample.txt");
@@ -165,9 +231,16 @@ mod tests {
         f.write_all(b"x0u-oxo").unwrap();
         drop(f);
 
-        let actual = sha256_file(&file_path).unwrap();
-        assert!(verify_sha256(&file_path, &actual).is_ok());
+        let actual_sha256 = sha256_file(&file_path).unwrap();
+        assert!(verify_sha256(&file_path, &actual_sha256).is_ok());
         assert!(verify_sha256(&file_path, &"0".repeat(64)).is_err());
+
+        let actual_sha1 = sha1_file(&file_path).unwrap();
+        assert!(verify_sha1(&file_path, &actual_sha1).is_ok());
+        assert!(verify_sha1(&file_path, &"0".repeat(40)).is_err());
+
+        assert!(verify_size_and_sha1(&file_path, Some(7), &actual_sha1).is_ok());
+        assert!(verify_size_and_sha1(&file_path, Some(99), &actual_sha1).is_err());
 
         let _ = std::fs::remove_dir_all(&temp_dir);
     }

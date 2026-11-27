@@ -7,6 +7,8 @@ import {
   type SystemBaseline,
 } from "./api/launcher";
 import { JavaManagerPanel } from "./features/java/JavaManagerPanel";
+import { InstanceManagerPanel } from "./features/instances/InstanceManagerPanel";
+import { SettingsPanel } from "./features/settings/SettingsPanel";
 
 export function App() {
   const [baseline, setBaseline] = useState<SystemBaseline | null>(null);
@@ -55,7 +57,13 @@ export function App() {
         </section>
       )}
 
-      {isTauriRuntime() && <JavaManagerPanel />}
+      {isTauriRuntime() && (
+        <>
+          <InstanceManagerPanel />
+          <JavaManagerPanel />
+          <SettingsPanel />
+        </>
+      )}
 
       {modules.length > 0 && (
         <section className="panel">

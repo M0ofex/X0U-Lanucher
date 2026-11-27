@@ -53,6 +53,13 @@ pub fn run() {
             ipc::set_default_java_runtime,
             ipc::remove_managed_java_runtime,
             ipc::resolve_java_for_minecraft,
+            ipc::get_settings,
+            ipc::update_settings,
+            ipc::list_mojang_versions,
+            ipc::list_instances,
+            ipc::create_instance,
+            ipc::prepare_instance,
+            ipc::delete_instance,
         ])
         .run(tauri::generate_context!())
         .expect("error while running X0U Tauri application");
