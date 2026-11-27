@@ -10,6 +10,21 @@ pub enum X0uError {
     #[error("Logging initialization failed: {0}")]
     Logging(String),
 
+    #[error("I/O error: {0}")]
+    Io(String),
+
+    #[error("Network request failed: {0}")]
+    Network(String),
+
+    #[error("Integrity verification failed: {0}")]
+    Integrity(String),
+
+    #[error("Java runtime error: {0}")]
+    Java(String),
+
+    #[error("Validation error: {0}")]
+    Validation(String),
+
     #[error("Feature not yet implemented in current phase: {0}")]
     NotImplemented(String),
 }

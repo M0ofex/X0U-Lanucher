@@ -6,6 +6,7 @@ import {
   type ModuleBoundaryStatus,
   type SystemBaseline,
 } from "./api/launcher";
+import { JavaManagerPanel } from "./features/java/JavaManagerPanel";
 
 export function App() {
   const [baseline, setBaseline] = useState<SystemBaseline | null>(null);
@@ -53,6 +54,8 @@ export function App() {
           </dl>
         </section>
       )}
+
+      {isTauriRuntime() && <JavaManagerPanel />}
 
       {modules.length > 0 && (
         <section className="panel">

@@ -68,6 +68,17 @@ pub fn create_platform_paths() -> Box<dyn PlatformPaths> {
     }
     #[cfg(not(target_os = "windows"))]
     {
-        compile_error!("Only Windows is implemented in Phase 0; add OS module behind platform/ traits.");
+        compile_error!("Only Windows is implemented in Phase 1; add OS module behind platform/ traits.");
+    }
+}
+
+pub fn create_jvm_discoverer() -> Box<dyn JvmDiscoverer> {
+    #[cfg(target_os = "windows")]
+    {
+        Box::new(windows::WindowsPlatform::new())
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        compile_error!("Only Windows is implemented in Phase 1; add OS module behind platform/ traits.");
     }
 }

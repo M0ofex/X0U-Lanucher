@@ -12,7 +12,7 @@
 }
 
 .shell {
-  max-width: 840px;
+  max-width: 900px;
   margin: 0 auto;
   padding: 2rem;
   display: flex;
@@ -55,6 +55,9 @@
   border: 1px solid #30363d;
   border-radius: 8px;
   padding: 1rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
 }
 
 .notice {
@@ -62,9 +65,166 @@
   color: #e3b341;
 }
 
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
 .panel h2 {
   font-size: 1rem;
-  margin-bottom: 0.75rem;
+}
+
+.controls-row {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.btn,
+.select,
+.input {
+  background: #0d1117;
+  color: #e6edf3;
+  border: 1px solid #30363d;
+  border-radius: 6px;
+  padding: 0.45rem 0.75rem;
+  font-size: 0.85rem;
+}
+
+.btn {
+  cursor: pointer;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: #1f6feb;
+  border-color: #388bfd;
+}
+
+.btn-danger {
+  border-color: #f8514966;
+  color: #f85149;
+}
+
+.error-box {
+  background: #f851491a;
+  border: 1px solid #f8514966;
+  color: #ff7b72;
+  border-radius: 6px;
+  padding: 0.6rem 0.8rem;
+  font-size: 0.85rem;
+}
+
+.progress-box,
+.compat-box {
+  background: #0d1117;
+  border: 1px solid #21262d;
+  border-radius: 6px;
+  padding: 0.65rem 0.85rem;
+  font-size: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.progress-meta {
+  display: flex;
+  justify-content: space-between;
+}
+
+.progress-track {
+  height: 6px;
+  background: #21262d;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: #388bfd;
+  transition: width 150ms ease;
+}
+
+.runtime-group h3 {
+  font-size: 0.9rem;
+  margin-bottom: 0.4rem;
+  color: #8b949e;
+}
+
+.runtime-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.runtime-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  background: #0d1117;
+  border: 1px solid #21262d;
+  border-radius: 6px;
+  padding: 0.65rem 0.85rem;
+}
+
+.runtime-title {
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.runtime-path {
+  font-size: 0.78rem;
+  color: #8b949e;
+  margin-top: 0.25rem;
+}
+
+.runtime-err {
+  font-size: 0.78rem;
+  color: #ff7b72;
+  margin-top: 0.2rem;
+}
+
+.runtime-actions {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.pill {
+  font-size: 0.72rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  border: 1px solid #30363d;
+  color: #8b949e;
+}
+
+.status-verified {
+  border-color: #2ea04366;
+  color: #3fb950;
+}
+
+.status-invalid {
+  border-color: #f8514966;
+  color: #f85149;
+}
+
+.pill-default {
+  border-color: #388bfd66;
+  color: #58a6ff;
+}
+
+.muted {
+  color: #8b949e;
+  font-size: 0.85rem;
 }
 
 .kv {
