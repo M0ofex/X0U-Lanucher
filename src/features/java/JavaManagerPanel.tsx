@@ -31,6 +31,7 @@ export function JavaManagerPanel() {
   const refresh = useCallback(async () => {
     setLoading(true);
     setError(null);
+    setCompatReport(null);
     try {
       const inv = await listJavaRuntimes();
       setInventory(inv);
