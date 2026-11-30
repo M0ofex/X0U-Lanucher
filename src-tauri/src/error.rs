@@ -25,6 +25,9 @@ pub enum X0uError {
     #[error("Validation error: {0}")]
     Validation(String),
 
+    #[error("Credential store error: {0}")]
+    CredentialStore(String),
+
     #[error("Feature not yet implemented in current phase: {0}")]
     NotImplemented(String),
 }
