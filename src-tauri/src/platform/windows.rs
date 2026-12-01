@@ -11,6 +11,7 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use windows_sys::Win32::Foundation::{CloseHandle, HANDLE, WAIT_ABANDONED, WAIT_OBJECT_0};
 use windows_sys::Win32::System::Threading::{CreateMutexW, ReleaseMutex, WaitForSingleObject};
+use windows_sys::Win32::UI::Shell::ShellExecuteW;
 use winreg::enums::HKEY_LOCAL_MACHINE;
 use winreg::RegKey;
 use zeroize::Zeroize;
@@ -18,8 +19,9 @@ use zeroize::Zeroize;
 use crate::error::{X0uError, X0uResult};
 use crate::platform::dpapi::{dpapi_protect, dpapi_unprotect};
 use crate::platform::{
-    validate_credential_key, CredentialStore, JvmCandidate, JvmDiscoverer, OverlayHost,
-    OverlaySurfaceMode, PlatformPaths, ProcessLauncher, SpawnSpec, CREDENTIAL_SERVICE_NAMESPACE,
+    validate_credential_key, BrowserOpener, CredentialStore, JvmCandidate, JvmDiscoverer,
+    OverlayHost, OverlaySurfaceMode, PlatformPaths, ProcessLauncher, SpawnSpec,
+    CREDENTIAL_SERVICE_NAMESPACE,
 };
 
 pub struct WindowsPlatform {
@@ -640,6 +642,47 @@ impl CredentialStore for WindowsPlatform {
 impl OverlayHost for WindowsPlatform {
     fn supported_modes(&self) -> Vec<OverlaySurfaceMode> {
         vec![OverlaySurfaceMode::BorderlessWindow]
+    }
+}
+
+impl BrowserOpener for WindowsPlatform {
+    fn open_external_url(&self, raw_url: &str) -> X0uResult<()> {
+        if raw_url.contains('\0') {
+            return Err(X0uError::Validation("URL contains NUL byte".into()));
+        }
+        let parsed = url::Url::parse(raw_url)
+            .map_err(|e| X0uError::Validation(format!("invalid external URL: {e}")))?;
+        if parsed.scheme() != "https" {
+            return Err(X0uError::Validation(
+                "external browser URL must use https scheme".into(),
+            ));
+        }
+
+        let wide_op: Vec<u16> = "open\0".encode_utf16().collect();
+        let wide_url: Vec<u16> = parsed
+            .as_str()
+            .encode_utf16()
+            .chain(std::iter::once(0))
+            .collect();
+
+        // SAFETY: `wide_op` and `wide_url` are NUL-terminated UTF-16 strings; SW_SHOWNORMAL = 1.
+        let result = unsafe {
+            ShellExecuteW(
+                ptr::null_mut(),
+                wide_op.as_ptr(),
+                wide_url.as_ptr(),
+                ptr::null(),
+                ptr::null(),
+                1,
+            )
+        };
+        if (result as isize) <= 32 {
+            return Err(X0uError::Platform(format!(
+                "ShellExecuteW failed to open system browser (code {})",
+                result as isize
+            )));
+        }
+        Ok(())
     }
 }
 

@@ -131,6 +131,11 @@ pub trait OverlayHost: Send + Sync {
     fn supported_modes(&self) -> Vec<OverlaySurfaceMode>;
 }
 
+/// OS-abstracted external system browser launcher.
+pub trait BrowserOpener: Send + Sync {
+    fn open_external_url(&self, url: &str) -> X0uResult<()>;
+}
+
 pub fn create_platform_paths() -> Box<dyn PlatformPaths> {
     #[cfg(target_os = "windows")]
     {
@@ -158,6 +163,19 @@ pub fn create_jvm_discoverer() -> Box<dyn JvmDiscoverer> {
 }
 
 pub fn create_credential_store() -> Box<dyn CredentialStore> {
+    #[cfg(target_os = "windows")]
+    {
+        Box::new(windows::WindowsPlatform::new())
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        compile_error!(
+            "Only Windows is implemented in Phase 1; add OS module behind platform/ traits."
+        );
+    }
+}
+
+pub fn create_browser_opener() -> Box<dyn BrowserOpener> {
     #[cfg(target_os = "windows")]
     {
         Box::new(windows::WindowsPlatform::new())
