@@ -11,7 +11,7 @@
 
 Traditional Minecraft launchers treat launching, optimization, mod management, and overlays as tightly coupled features. X0U separates them into a **modular monolith** with clean internal boundaries:
 
-- **Product Name:** X0U (pronounced **OXO**)
+- **Product Name:** X0U (pronounced **XO**)
 - **Category:** Minecraft Java Ecosystem Launcher
 - **Primary Differentiator:** Performance (measurable startup, JVM, memory, and runtime diagnostics — never unverified FPS claims)
 - **Initial Target Platform:** Windows (with OS-specific behavior isolated behind platform abstraction traits for future Linux/macOS support)
