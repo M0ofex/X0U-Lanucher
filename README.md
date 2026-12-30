@@ -1,6 +1,6 @@
 # X0U (OXO)
 
-**X0U** (pronounced **"OXO"**) is a next-generation **Minecraft Java Edition** ecosystem launcher engineered for **performance, flexibility, and extensibility**.
+**X0U** (pronounced **"XO"**) is a next-generation **Minecraft Java Edition** ecosystem launcher engineered for **performance, flexibility, and extensibility**.
 
 > **Project Status:** Phase 0 — Project Scaffolding & Baseline Verified.  
 > Core Tauri 2 + Rust + React/TypeScript/Vite workspace, module boundaries, `tracing` logging, and Windows platform traits are initialized. Feature modules (auth, download, launch, performance engine, plugins) are stubbed for Phases 1–4.
