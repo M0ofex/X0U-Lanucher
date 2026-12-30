@@ -1,4 +1,4 @@
-# X0U (OXO)
+# X0U (XO)
 
 **X0U** (pronounced **"XO"**) is a next-generation **Minecraft Java Edition** ecosystem launcher engineered for **performance, flexibility, and extensibility**.
 
